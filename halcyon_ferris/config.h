@@ -33,6 +33,8 @@
  * Permissive Hold: opposite-hand nested press (mod down, key down+up, mod up)
  *   is a hold right away, without waiting out TAPPING_TERM. */
 #define FLOW_TAP_TERM 150
+/* Shift on T/N: shorter hold time + Flow Tap only mid-word (see keymap.c). */
+#define SHIFT_TAPPING_TERM 150
 #define CHORDAL_HOLD
 #define PERMISSIVE_HOLD
 

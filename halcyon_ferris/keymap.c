@@ -349,6 +349,33 @@ const char chordal_hold_layout[MATRIX_ROWS][MATRIX_COLS] PROGMEM = LAYOUT(
                    '*', '*',   '*', '*'
 );
 
+/* Home-row Shift (T and N) is mostly used at the start of a word, right after
+ * Space or punctuation, so Flow Tap only guards it inside a word (previous key
+ * is a letter). The other home-row mods keep the default Flow Tap. */
+static bool is_shift_hrm(uint16_t keycode) {
+    return keycode == MT(MOD_LSFT, KC_T) || keycode == MT(MOD_RSFT, KC_N);
+}
+
+uint16_t get_flow_tap_term(uint16_t keycode, keyrecord_t *record, uint16_t prev_keycode) {
+    if (!is_flow_tap_key(keycode) || !is_flow_tap_key(prev_keycode)) {
+        return 0;
+    }
+    if (is_shift_hrm(keycode)) {
+        uint8_t prev = get_tap_keycode(prev_keycode);
+        return (prev >= KC_A && prev <= KC_Z) ? FLOW_TAP_TERM : 0;
+    }
+    return FLOW_TAP_TERM;
+}
+
+/* Shift becomes a hold sooner than the other mods, so a quick capital still
+ * shifts even when Shift is released before the letter. */
+uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
+    if (is_shift_hrm(keycode)) {
+        return SHIFT_TAPPING_TERM;
+    }
+    return TAPPING_TERM;
+}
+
 /* ---------------------------------------------------------------------------
  * Halcyon modules
  * ------------------------------------------------------------------------- */
