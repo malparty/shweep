@@ -8,11 +8,8 @@
  * enabled by the Halcyon Ferris keyboard.json. */
 #define RGB_MATRIX_KEYPRESSES
 
-/* Sync CAPS LOCK info to both halves (for LED effect + display) */
-#define SPLIT_LED_STATE_ENABLE
-
-/* Display pet: chew on key presses from both halves */
-#define SPLIT_ACTIVITY_ENABLE
+/* No split sync of our own: the display is static. (splitkb's module code in
+ * users/halcyon_modules still enables mods, LED and layer state sync itself.) */
 
 /* Mouse */
 // The default is 100
