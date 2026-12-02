@@ -349,29 +349,43 @@ const char chordal_hold_layout[MATRIX_ROWS][MATRIX_COLS] PROGMEM = LAYOUT(
                    '*', '*',   '*', '*'
 );
 
-/* Home-row Shift (T and N) is mostly used at the start of a word, right after
- * Space or punctuation, so Flow Tap only guards it inside a word (previous key
- * is a letter). The other home-row mods keep the default Flow Tap. */
-static bool is_shift_hrm(uint16_t keycode) {
-    return keycode == MT(MOD_LSFT, KC_T) || keycode == MT(MOD_RSFT, KC_N);
+/* Home-row mods and the Space/NAV thumb are exempt from Flow Tap: holding one
+ * right after a letter (e.g. "rN", "kT", "e" + Space-hold for NAV) must still
+ * give the mod/layer, not a tap (or a flood of auto-repeated spaces). Rolls
+ * stay taps through Chordal Hold (same hand) and Permissive Hold (only a key
+ * pressed AND released while the mod is down is modified). Flow Tap still
+ * applies to the other dual-role keys (Q, Z, /). */
+static bool is_home_row_mod(uint16_t keycode) {
+    switch (keycode) {
+        case MT(MOD_LCTL, KC_A):
+        case MT(MOD_LALT, KC_R):
+        case MT(MOD_LGUI, KC_S):
+        case MT(MOD_LSFT, KC_T):
+        case MT(MOD_RSFT, KC_N):
+        case MT(MOD_RGUI, KC_E):
+        case MT(MOD_RALT, KC_I):
+        case MT(MOD_RCTL, KC_O):
+            return true;
+    }
+    return false;
+}
+
+static bool is_flow_tap_exempt(uint16_t keycode) {
+    return is_home_row_mod(keycode) || keycode == LT(_NAV, KC_SPC);
 }
 
 uint16_t get_flow_tap_term(uint16_t keycode, keyrecord_t *record, uint16_t prev_keycode) {
-    if (!is_flow_tap_key(keycode) || !is_flow_tap_key(prev_keycode)) {
+    if (is_flow_tap_exempt(keycode) || !is_flow_tap_key(keycode) || !is_flow_tap_key(prev_keycode)) {
         return 0;
-    }
-    if (is_shift_hrm(keycode)) {
-        uint8_t prev = get_tap_keycode(prev_keycode);
-        return (prev >= KC_A && prev <= KC_Z) ? FLOW_TAP_TERM : 0;
     }
     return FLOW_TAP_TERM;
 }
 
-/* Shift becomes a hold sooner than the other mods, so a quick capital still
- * shifts even when Shift is released before the letter. */
+/* Home-row mods become a hold sooner than other dual-role keys, so a quick
+ * mod+key still works even when the mod is released before the key. */
 uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
-    if (is_shift_hrm(keycode)) {
-        return SHIFT_TAPPING_TERM;
+    if (is_home_row_mod(keycode)) {
+        return HRM_TAPPING_TERM;
     }
     return TAPPING_TERM;
 }

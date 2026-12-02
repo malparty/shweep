@@ -23,15 +23,16 @@
 #define QUICK_TAP_TERM 0
 
 /* Home row mods: fewer accidental mods (= "eaten" letters) on fast rolls.
- * Flow Tap: a home-row key pressed < FLOW_TAP_TERM ms after the previous
- *   letter is always a tap, so mid-word rolls never become a mod.
+ * Flow Tap: a dual-role key pressed < FLOW_TAP_TERM ms after the previous
+ *   letter is always a tap. Home-row mods and Space/NAV are exempt (keymap.c).
  * Chordal Hold: a home-row key followed by a key on the SAME hand is a tap
  *   (mods are for the other hand); thumbs are exempt, see chordal_hold_layout.
  * Permissive Hold: opposite-hand nested press (mod down, key down+up, mod up)
  *   is a hold right away, without waiting out TAPPING_TERM. */
 #define FLOW_TAP_TERM 150
-/* Shift on T/N: shorter hold time + Flow Tap only mid-word (see keymap.c). */
-#define SHIFT_TAPPING_TERM 150
+/* Home-row mods and Space/NAV: no Flow Tap; home-row mods also get a shorter
+ * hold time (see keymap.c). */
+#define HRM_TAPPING_TERM 150
 #define CHORDAL_HOLD
 #define PERMISSIVE_HOLD
 
